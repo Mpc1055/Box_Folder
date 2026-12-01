@@ -38,6 +38,7 @@
 
 
 #define pulseDelay 700
+#define Actuator_Delay 2500
 #define cw 1   // clockwise (HIGH)
 #define ccw 0  // counter clockwise (LOW)
 
@@ -71,7 +72,7 @@ void setup() {
 
   Left_actuator.begin();
   Right_actuator.begin();
-  
+
   BS_3.goHome();
   BS_2.goHome();
   BS_1.goHome();
@@ -113,6 +114,14 @@ void loop() {
 
     BS_3.goHome();
     // Acutators
+
+    Left_actuator.extend(255);
+    Right_actuator.extend(255);
+    delay(Actuator_Delay);
+    Left_actuator.retract(255);
+    Right_actuator.retract(255);
+    delay(Actuator_Delay);
+
 
     BS_3.Engage(LOW);
     BS_3.goHome();
