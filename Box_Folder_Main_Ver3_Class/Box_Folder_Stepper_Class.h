@@ -96,7 +96,6 @@ public:
 private:
 };
 
-
 class Actuator {
 public:
 
@@ -118,19 +117,21 @@ public:
     analogWrite(R_Pwm, 0);
     analogWrite(L_Pwm, 0);
   }
-
-  void retract(int speed, int dlay) {
+  void goHome() {
     analogWrite(L_Pwm, 0);      // turn off the other side first
-    analogWrite(R_Pwm, speed);
-    delay(dlay);
+    analogWrite(R_Pwm, 255);
+    delay(3000);
     stop();
   }
+  
+  void retract(int speed) {
+    analogWrite(L_Pwm, 0);      // turn off the other side first
+    analogWrite(R_Pwm, speed);
+  }
 
-  void extend(int speed, int dlay) {
+  void extend(int speed) {
     analogWrite(R_Pwm, 0);      // turn off the other side first
     analogWrite(L_Pwm, speed);
-    delay(dlay);
-    stop();
   }
 
 private:
