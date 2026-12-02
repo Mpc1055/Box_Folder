@@ -38,15 +38,15 @@
 
 
 #define pulseDelay 700
-#define Actuator_Delay 2500
+#define Actuator_Delay 1250
 #define cw 1   // clockwise (HIGH)
 #define ccw 0  // counter clockwise (LOW)
 
 int Start_Button_State = 0;
 
 
-BallScrew BS_1(Ball_Screw_1_DirPin, Ball_Screw_1_Pulse, Ball_Screw_1_EnPin, BS1_Sen_Home, BS1_Sen_Engage, cw, pulseDelay);
-BallScrew BS_2(Ball_Screw_2_DirPin, Ball_Screw_2_Pulse, Ball_Screw_2_EnPin, BS2_Sen_Home, BS2_Sen_Engage, ccw, pulseDelay);
+BallScrew BS_1(Ball_Screw_1_DirPin, Ball_Screw_1_Pulse, Ball_Screw_1_EnPin, BS1_Sen_Home, BS1_Sen_Engage, cw, 900);
+BallScrew BS_2(Ball_Screw_2_DirPin, Ball_Screw_2_Pulse, Ball_Screw_2_EnPin, BS2_Sen_Home, BS2_Sen_Engage, ccw, 1000);
 BallScrew BS_3(Ball_Screw_3_DirPin, Ball_Screw_3_Pulse, Ball_Screw_3_EnPin, BS3_Sen_Home, BS3_Sen_Engage, ccw, pulseDelay);
 
 Actuator Left_actuator(Left_R_Pwm, Left_L_Pwm);
@@ -73,12 +73,14 @@ void setup() {
   Left_actuator.begin();
   Right_actuator.begin();
 
+  Left_actuator.goHome();
+  Right_actuator.goHome();
+
   BS_3.goHome();
   BS_2.goHome();
   BS_1.goHome();
 
-  Left_actuator.goHome();
-  Right_actuator.goHome();
+
 
   delay(1000);
 }
@@ -103,7 +105,7 @@ void loop() {
 
   if (Start_Button_State == LOW) {
     delay(250);
-
+    Serial.println("PP");
     //Set status LED to Red
     statusLed.setPixelColor(0, 255, 0, 0);  // Red
     statusLed.show();
@@ -115,12 +117,14 @@ void loop() {
     BS_3.goHome();
     // Acutators
 
-    Left_actuator.extend(255);
-    Right_actuator.extend(255);
+    Left_actuator.extend(150);
+    Right_actuator.extend(150);
     delay(Actuator_Delay);
-    Left_actuator.retract(255);
-    Right_actuator.retract(255);
+    Left_actuator.retract(150);
+    Right_actuator.retract(150);
     delay(Actuator_Delay);
+    Left_actuator.stop();
+    Right_actuator.stop();
 
 
     BS_3.Engage(LOW);
@@ -128,5 +132,6 @@ void loop() {
 
     BS_2.goHome();
     BS_1.goHome();
+    Serial.println("end");
   }
 }
