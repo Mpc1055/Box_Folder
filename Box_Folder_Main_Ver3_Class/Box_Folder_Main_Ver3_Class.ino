@@ -1,4 +1,4 @@
-// 12-2 Version
+// 12-2 Version Night
 #include <Adafruit_NeoPixel.h>
 #include "Box_Folder_Stepper_Class.h"
 
@@ -13,6 +13,7 @@
 #define Ball_Screw_1_EnPin 51   // stepper enable+ pin (HIGH = release, LOW = hold)
 
 #define BS1_Sen_Home 23
+#define BS1_Sen_Mid (-1)
 #define BS1_Sen_Engage 25
 
 //Ball Screw 2 Variables
@@ -21,6 +22,7 @@
 #define Ball_Screw_2_EnPin 47   // stepper enable+ pin (HIGH = release, LOW = hold)
 
 #define BS2_Sen_Home 31
+#define BS2_Sen_Mid (-1)
 #define BS2_Sen_Engage 33
 
 //Ball Screw 3 Variables
@@ -29,6 +31,7 @@
 #define Ball_Screw_3_EnPin 43   // stepper enable+ pin (HIGH = release, LOW = hold)
 
 #define BS3_Sen_Home 27
+#define BS3_Sen_Mid 37
 #define BS3_Sen_Engage 29
 
 #define Left_L_Pwm 2
@@ -46,9 +49,9 @@
 int Start_Button_State = 0;
 
 
-BallScrew BS_1(Ball_Screw_1_DirPin, Ball_Screw_1_Pulse, Ball_Screw_1_EnPin, BS1_Sen_Home, BS1_Sen_Engage, cw, 900);
-BallScrew BS_2(Ball_Screw_2_DirPin, Ball_Screw_2_Pulse, Ball_Screw_2_EnPin, BS2_Sen_Home, BS2_Sen_Engage, ccw, 1000);
-BallScrew BS_3(Ball_Screw_3_DirPin, Ball_Screw_3_Pulse, Ball_Screw_3_EnPin, BS3_Sen_Home, BS3_Sen_Engage, ccw, pulseDelay);
+BallScrew BS_1(Ball_Screw_1_DirPin, Ball_Screw_1_Pulse, Ball_Screw_1_EnPin, BS1_Sen_Home, BS1_Sen_Mid, BS1_Sen_Engage, cw, 900);
+BallScrew BS_2(Ball_Screw_2_DirPin, Ball_Screw_2_Pulse, Ball_Screw_2_EnPin, BS2_Sen_Home, BS2_Sen_Mid, BS2_Sen_Engage, ccw, 1000);
+BallScrew BS_3(Ball_Screw_3_DirPin, Ball_Screw_3_Pulse, Ball_Screw_3_EnPin, BS3_Sen_Home, BS3_Sen_Mid, BS3_Sen_Engage, ccw, pulseDelay);
 
 Actuator Left_actuator(Left_R_Pwm, Left_L_Pwm);
 Actuator Right_actuator(Right_R_Pwm, Right_L_Pwm);
@@ -121,14 +124,18 @@ void loop() {
     Left_actuator.extend(150);
     Right_actuator.extend(150);
     delay(Actuator_Delay);
+
+    BS_3.moveToMid();
+
     Left_actuator.retract(150);
     Right_actuator.retract(150);
-    delay(Actuator_Delay);
+    unsigned long retractStart = millis();
+
+    BS_3.Engage(LOW);
+    while (millis() - retractStart < Actuator_Delay) { }
     Left_actuator.stop();
     Right_actuator.stop();
 
-
-    BS_3.Engage(LOW);
     BS_3.goHome();
 
     BS_2.goHome();

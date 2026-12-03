@@ -1,4 +1,4 @@
-//ver 12-2
+//ver 12-2 Night
 
 #ifndef BOX_FOLDER_STEPPER_CLASS_H
 #define BOX_FOLDER_STEPPER_CLASS_H
@@ -14,8 +14,10 @@ public:
   int Home_Dir;    // ball screw backward motion
   int engage_Dir;  // ball screw forward motion
 
-  int Sen_Home;    // home sensor
+  int Sen_Home;  // home sensor
+  int Sen_Mid;
   int Sen_Engage;  // engage sensor
+
 
   int Sen_Home_State;
   int Sen_Engage_State;
@@ -31,7 +33,7 @@ public:
      homeDir        = which direction the stepper motor needs to run to go backwards
      pdly           = pulse HIGH time and LOW time in microseconds
   */
-  BallScrew(int dirPin, int pulsePin, int enPin, int Sen_Home_Pin, int Sen_Engage_Pin, int homeDir, int pdly) {
+  BallScrew(int dirPin, int pulsePin, int enPin, int Sen_Home_Pin, int Sen_Mid_Pin, int Sen_Engage_Pin, int homeDir, int pdly) {
     Dir_Pin = dirPin;
     Pulse_Pin = pulsePin;
     En_Pin = enPin;
@@ -39,6 +41,7 @@ public:
     Home_Dir = homeDir;
     engage_Dir = !homeDir;
     Sen_Home = Sen_Home_Pin;
+    Sen_Mid = Sen_Mid_Pin;
     Sen_Engage = Sen_Engage_Pin;
 
     Pulse_Delay = pdly;
@@ -51,6 +54,10 @@ public:
 
     pinMode(Sen_Home, INPUT);
     pinMode(Sen_Engage, INPUT);
+
+    if (Sen_Mid >= 0) {
+      pinMode(Sen_Mid, INPUT);
+    }
 
     digitalWrite(En_Pin, HIGH);  // disengage stepper
   }
@@ -74,6 +81,22 @@ public:
 
     digitalWrite(En_Pin, HIGH);  // release after homing
   }
+
+  void moveToMid() {
+    if (Sen_Mid < 0) return;  // no mid sensor set
+    digitalWrite(En_Pin, LOW);
+    digitalWrite(Dir_Pin, engage_Dir);
+    delayMicroseconds(10);
+
+    while (digitalRead(Sen_Mid) == LOW) {
+      digitalWrite(Pulse_Pin, HIGH);
+      delayMicroseconds(Pulse_Delay);
+      digitalWrite(Pulse_Pin, LOW);
+      delayMicroseconds(Pulse_Delay);
+    }
+    // don't release: Engage() continues from here
+  }
+
 
   void Engage(int hold) {
     Sen_Engage_State = digitalRead(Sen_Engage);
@@ -120,19 +143,19 @@ public:
     analogWrite(L_Pwm, 0);
   }
   void goHome() {
-    analogWrite(L_Pwm, 0);      // turn off the other side first
+    analogWrite(L_Pwm, 0);  // turn off the other side first
     analogWrite(R_Pwm, 255);
     delay(3000);
     stop();
   }
-  
+
   void retract(int speed) {
-    analogWrite(L_Pwm, 0);      // turn off the other side first
+    analogWrite(L_Pwm, 0);  // turn off the other side first
     analogWrite(R_Pwm, speed);
   }
 
   void extend(int speed) {
-    analogWrite(R_Pwm, 0);      // turn off the other side first
+    analogWrite(R_Pwm, 0);  // turn off the other side first
     analogWrite(L_Pwm, speed);
   }
 
